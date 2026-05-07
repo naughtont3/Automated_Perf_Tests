@@ -8,9 +8,15 @@ help:
 	-@echo ""
 	-@echo "  make info"
 	-@echo ""
+	-@echo "   # Headless tests"
+	-@echo "  make test"
+	-@echo ""
 	-@echo "  LITELLM_PORT=4567 make test"
 	-@echo "  LITELLM_PORT=4567 make test-tiny"
 	-@echo "  LITELLM_PORT=4567 make test-big"
+	-@echo ""
+	-@echo "  make test-web"
+	-@echo "   # Browser start/run tests @ http://127.0.0.1:8089/"
 	-@echo ""
 
 info:
@@ -67,7 +73,7 @@ test:
 	-@TEST_PORT=$${LITELLM_PORT:-$(DEFAULT_LITELLM_PORT)}; \
 	echo "TEST_PORT=$$TEST_PORT" ; \
 	LOCUST_API_KEY="test-nexus-key" python3 -m locust \
-		-f simple_test.py --headless \
+		-f simple_test.py --headless --csv=results \
 		--host="http://127.0.0.1:$$TEST_PORT" \
 		--users=5 --spawn-rate=2 --run-time=30s \
 	&& (echo ; echo "SUCCESS") || (echo ; echo "ERROR")
@@ -85,7 +91,18 @@ test-big:
 	-@TEST_PORT=$${LITELLM_PORT:-$(DEFAULT_LITELLM_PORT)}; \
 	echo "TEST_PORT=$$TEST_PORT" ; \
 	LOCUST_API_KEY="test-nexus-key" python3 -m locust \
-		-f simple_test.py --headless \
+		-f simple_test.py --headless --csv=results \
 		--host="http://127.0.0.1:$$TEST_PORT" \
 		--users=20 --spawn-rate=5 --run-time=60s \
 	&& (echo ; echo "SUCCESS") || (echo ; echo "ERROR")
+
+# Remove headless option
+test-web:
+	-@TEST_PORT=$${LITELLM_PORT:-$(DEFAULT_LITELLM_PORT)}; \
+	echo "TEST_PORT=$$TEST_PORT" ; \
+	LOCUST_API_KEY="test-nexus-key" python3 -m locust \
+		-f simple_test.py --csv=results \
+		--host="http://127.0.0.1:$$TEST_PORT" \
+		--users=5 --spawn-rate=2 --run-time=30s \
+	&& (echo ; echo "SUCCESS") || (echo ; echo "ERROR")
+
